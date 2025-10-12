@@ -1,4 +1,4 @@
-# Iskender Kara Test Automation Project
+# Java_Selenium_TestNg_RestAssured_Project
 
 ## Project Overview
 This project contains comprehensive test automation solutions including:
