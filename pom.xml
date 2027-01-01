@@ -21,6 +21,14 @@
         <extentreports.version>5.1.2</extentreports.version>
         <log4j.version>2.23.1</log4j.version>
         <jmeter.version>5.6.3</jmeter.version>
+        <suite.file>src/test/resources/testng.xml</suite.file>
+        <!-- Load test settings, override with -Dload.users=... -->
+        <load.host>localhost</load.host>
+        <load.port>8080</load.port>
+        <load.users>10</load.users>
+        <load.rampup>5</load.rampup>
+        <load.loops>10</load.loops>
+        <load.max.error.percent>1</load.max.error.percent>
     </properties>
 
     <dependencies>
@@ -105,50 +113,62 @@
                 <version>3.1.2</version>
                 <configuration>
                     <suiteXmlFiles>
-                        <suiteXmlFile>src/test/resources/testng.xml</suiteXmlFile>
+                        <suiteXmlFile>${suite.file}</suiteXmlFile>
                     </suiteXmlFiles>
-                    <systemPropertyVariables>
-                        <browser>${browser}</browser>
-                        <suite>${suite}</suite>
-                    </systemPropertyVariables>
                 </configuration>
-            </plugin>
-
-            <!-- JMeter Plugin for Load Testing -->
-            <plugin>
-                <groupId>com.lazerycode.jmeter</groupId>
-                <artifactId>jmeter-maven-plugin</artifactId>
-                <version>3.8.0</version>
-                <configuration>
-                    <testFilesDirectory>src/test/java/com/iskender/tests/load</testFilesDirectory>
-                    <resultsDirectory>target/jmeter/results</resultsDirectory>
-                    <testResultsTimestamp>false</testResultsTimestamp>
-                    <appendResultsTimestamp>false</appendResultsTimestamp>
-                    <generateReports>true</generateReports>
-                </configuration>
-                <executions>
-                    <execution>
-                        <id>configuration</id>
-                        <goals>
-                            <goal>configure</goal>
-                        </goals>
-                    </execution>
-                    <execution>
-                        <id>jmeter-tests</id>
-                        <goals>
-                            <goal>jmeter</goal>
-                        </goals>
-                        <phase>integration-test</phase>
-                    </execution>
-                    <execution>
-                        <id>jmeter-check-results</id>
-                        <goals>
-                            <goal>results</goal>
-                        </goals>
-                        <phase>post-integration-test</phase>
-                    </execution>
-                </executions>
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- mvn verify -Pload : runs only the JMeter load test -->
+        <profile>
+            <id>load</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <skip>true</skip>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <groupId>com.lazerycode.jmeter</groupId>
+                        <artifactId>jmeter-maven-plugin</artifactId>
+                        <version>3.8.0</version>
+                        <configuration>
+                            <jmeterVersion>${jmeter.version}</jmeterVersion>
+                            <testFilesDirectory>${project.basedir}/src/test/jmeter</testFilesDirectory>
+                            <testResultsTimestamp>false</testResultsTimestamp>
+                            <generateReports>true</generateReports>
+                            <ignoreResultFailures>false</ignoreResultFailures>
+                            <errorRateThresholdInPercent>${load.max.error.percent}</errorRateThresholdInPercent>
+                            <propertiesUser>
+                                <host>${load.host}</host>
+                                <port>${load.port}</port>
+                                <users>${load.users}</users>
+                                <rampup>${load.rampup}</rampup>
+                                <loops>${load.loops}</loops>
+                            </propertiesUser>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>configuration</id>
+                                <goals><goal>configure</goal></goals>
+                            </execution>
+                            <execution>
+                                <id>jmeter-tests</id>
+                                <goals><goal>jmeter</goal></goals>
+                            </execution>
+                            <execution>
+                                <id>jmeter-check-results</id>
+                                <goals><goal>results</goal></goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

@@ -56,7 +56,7 @@ public class ConfigurationReader {
     }
 
     public static String getApiBaseUrl() {
-        return getProperty("api.base.url", "https://petstore.swagger.io/v2");
+        return getProperty("api.base.url", "http://localhost:8080/v2");
     }
 
     public static boolean isBrowserHeadless() {

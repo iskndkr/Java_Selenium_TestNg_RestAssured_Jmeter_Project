@@ -66,8 +66,8 @@ public class PetStoreApiTest extends ApiTestBase {
                 .body("category.name", equalTo("Dogs"));
 
         // Verify ID matches
-        int responseId = response.jsonPath().getInt("id");
-        verifySoftEquals(responseId, currentPetId, "Pet ID should match");
+        long responseId = response.jsonPath().getLong("id");
+        verifyEquals(responseId, (long) currentPetId, "Pet ID should match");
         
 
         ApiTestUtils.logInfo("Pet created successfully with ID: " + currentPetId);
@@ -91,9 +91,9 @@ public class PetStoreApiTest extends ApiTestBase {
                 .statusCode(200)
                 .body("status", equalTo(status));
                 
-        // Verify ID separately due to long/int conversion issues
+        // Verify ID matches
         long responseId = response.jsonPath().getLong("id");
-        verifySoftEquals(responseId, petId, "Pet ID should match");
+        verifyEquals(responseId, (long) petId, "Pet ID should match");
 
         ApiTestUtils.logInfo("Pet created successfully with status: " + status);
     }
@@ -117,7 +117,7 @@ public class PetStoreApiTest extends ApiTestBase {
         ApiTestUtils.logInfo("Malformed JSON handled correctly");
     }
 
-    @Test(description = "Test missing required fields", priority = 4)
+    @Test(description = "Test missing required fields", groups = "known-issue", priority = 4)
     public void testCreatePetWithMissingFields() {
         ApiTestUtils.logStep("Testing pet creation without required fields");
 
@@ -202,23 +202,8 @@ public class PetStoreApiTest extends ApiTestBase {
         // Arrange: Create test pet
         int petId = createTestPet("GetTestBuddy", "available");
         
-        // Wait for eventual consistency
-        try {
-            Thread.sleep(2000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-        
         ApiTestUtils.logStep("Getting pet by ID: " + petId);
         
-        // Wait for API to propagate the created pet, but application is inconsistent
-        try {
-            ApiTestUtils.logInfo("Waiting 10 seconds for API propagation...");
-            Thread.sleep(10000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-
         // Act: Get the pet
         Response response = given()
                 .when()
@@ -234,8 +219,8 @@ public class PetStoreApiTest extends ApiTestBase {
                 .body("status", equalTo("available"));
         
         // Verify ID matches
-        int responseId = response.jsonPath().getInt("id");
-        verifySoftEquals(responseId, petId, "Pet ID should match");
+        long responseId = response.jsonPath().getLong("id");
+        verifyEquals(responseId, (long) petId, "Pet ID should match");
 
 
         ApiTestUtils.logInfo("Pet retrieved successfully");
@@ -303,13 +288,13 @@ public class PetStoreApiTest extends ApiTestBase {
                 .body("status", equalTo("sold"));
                 
         // Verify ID matches
-        int responseId = response.jsonPath().getInt("id");
-        verifySoftEquals(responseId, petId, "Pet ID should match");
+        long responseId = response.jsonPath().getLong("id");
+        verifyEquals(responseId, (long) petId, "Pet ID should match");
 
         ApiTestUtils.logInfo("Pet status updated successfully");
     }
 
-    @Test(description = "Test update non-existent pet", priority = 11)
+    @Test(description = "Test update non-existent pet", groups = "known-issue", priority = 11)
     public void testUpdateNonExistentPet() {
         ApiTestUtils.logStep("Testing update of non-existent pet");
 
@@ -371,14 +356,7 @@ public class PetStoreApiTest extends ApiTestBase {
         
         ApiTestUtils.logInfo("Verification response status: " + verifyResponse.getStatusCode());
         
-        if (verifyResponse.getStatusCode() == 404) {
-            ApiTestUtils.logInfo("Pet correctly returns 404 after deletion - as expected");
-        } else if (verifyResponse.getStatusCode() == 200) {
-            logger.warn("BUG: Deleted pet still accessible with GET - should return 404!");
-            ApiTestUtils.logInfo("BUG: Deleted pet returned 200 - API delete operation failed");
-        } else {
-            ApiTestUtils.logInfo("Unexpected status code after delete: " + verifyResponse.getStatusCode());
-        }
+        verifyEquals(verifyResponse.getStatusCode(), 404, "Deleted pet should no longer be found");
     }
 
     // ================================
