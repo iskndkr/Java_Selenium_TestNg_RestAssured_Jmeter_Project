@@ -1,6 +1,6 @@
 # Java Test Automation: Selenium, REST Assured, JMeter
 
-I built this project in 2025 as a take-home task for a QA interview, and cleaned it up afterwards. It has three parts:
+A test automation project with three parts:
 
 | Part | Target | Status |
 | --- | --- | --- |
