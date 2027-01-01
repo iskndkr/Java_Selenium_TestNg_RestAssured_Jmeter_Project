@@ -20,7 +20,7 @@ public class TestBase {
 
     private static final Logger logger = LogManager.getLogger(TestBase.class);
 
-    @BeforeSuite
+    @BeforeSuite(alwaysRun = true)
     public void setUpSuite() {
         logger.info("=== TEST SUITE STARTED ===");
         ReportManager.initializeReport();
@@ -35,7 +35,7 @@ public class TestBase {
     }
 
     @Parameters({"browser"})
-    @BeforeClass
+    @BeforeClass(alwaysRun = true)
     public void setUpClass(@Optional String browser) {
         String className = this.getClass().getSimpleName();
         logger.info("=== STARTING TEST CLASS: " + className + " ===");
@@ -49,7 +49,7 @@ public class TestBase {
         ReportManager.logInfo("Starting test class: " + className);
     }
 
-    @BeforeMethod
+    @BeforeMethod(alwaysRun = true)
     public void setUp(Method method) {
         String testName = method.getName();
         logger.info("========================================");
@@ -66,7 +66,7 @@ public class TestBase {
 
     }
 
-    @AfterMethod
+    @AfterMethod(alwaysRun = true)
     public void tearDown(ITestResult result) {
         String testName = result.getMethod().getMethodName();
 
@@ -110,7 +110,7 @@ public class TestBase {
         logger.info("Test teardown completed for: " + testName);
     }
 
-    @AfterClass
+    @AfterClass(alwaysRun = true)
     public void tearDownClass() {
         String className = this.getClass().getSimpleName();
 
@@ -124,7 +124,7 @@ public class TestBase {
         ReportManager.logInfo("Completed test class: " + className);
     }
 
-    @AfterSuite
+    @AfterSuite(alwaysRun = true)
     public void tearDownSuite() {
         ReportManager.flushReports();
         logger.info("=== TEST SUITE COMPLETED ===");

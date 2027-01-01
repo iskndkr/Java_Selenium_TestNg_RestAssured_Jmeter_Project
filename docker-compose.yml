@@ -1,0 +1,9 @@
+# Local Swagger Petstore: the system under test for the API and load tests
+services:
+  petstore:
+    image: swaggerapi/petstore
+    environment:
+      SWAGGER_HOST: http://localhost:8080
+      SWAGGER_BASE_PATH: /v2
+    ports:
+      - "8080:8080"

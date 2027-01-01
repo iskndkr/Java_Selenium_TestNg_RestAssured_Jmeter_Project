@@ -46,13 +46,11 @@ public class Driver {
             switch (browserType.toLowerCase()) {
                 case "chrome":
                     ChromeOptions chromeOptions = new ChromeOptions();
-                    chromeOptions.addArguments("--disable-blink-features=AutomationControlled");
                     chromeOptions.addArguments("--disable-extensions");
                     chromeOptions.addArguments("--disable-notifications");
                     chromeOptions.addArguments("--no-first-run");
                     chromeOptions.addArguments("--no-default-browser-check");
                     chromeOptions.addArguments("--disable-popup-blocking");
-                    chromeOptions.addArguments("--user-data-dir=/tmp/test-profile");
                     // Only disable notifications, keep images and popups normal
                     chromeOptions.setExperimentalOption("prefs", java.util.Map.of(
                         "profile.default_content_setting_values.notifications", 2
@@ -65,7 +63,6 @@ public class Driver {
                     break;
                 case "firefox":
                     FirefoxOptions firefoxOptions = new FirefoxOptions();
-                    firefoxOptions.addPreference("dom.webdriver.enabled", false);
                     firefoxOptions.addPreference("dom.webnotifications.enabled", false);
                     firefoxOptions.addPreference("dom.push.enabled", false);
                     firefoxOptions.addPreference("dom.disable_open_during_load", false);
@@ -78,7 +75,6 @@ public class Driver {
                 case "headless-chrome":
                     ChromeOptions headlessOptions = new ChromeOptions();
                     headlessOptions.addArguments("--headless=new");
-                    headlessOptions.addArguments("--disable-blink-features=AutomationControlled");
                     headlessOptions.addArguments("--disable-extensions");
                     headlessOptions.addArguments("--disable-notifications");
                     headlessOptions.addArguments("--no-first-run");

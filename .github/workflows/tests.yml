@@ -1,0 +1,59 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api-tests:
+    name: API tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+          cache: maven
+      - name: Start Petstore
+        run: docker compose up -d && curl -sf -o /dev/null --retry 30 --retry-delay 2 --retry-all-errors "http://localhost:8080/v2/pet/findByStatus?status=available"
+      - name: Run API tests
+        run: mvn -B test
+      - name: Run known API issues (expected to fail, does not block)
+        if: always()
+        continue-on-error: true
+        run: mvn -B test -Dsuite.file=src/test/resources/testng-known-issues.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-test-report
+          path: test-output/reports
+          retention-days: 14
+
+  load-test:
+    name: Load test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+          cache: maven
+      - name: Start Petstore
+        run: docker compose up -d && curl -sf -o /dev/null --retry 30 --retry-delay 2 --retry-all-errors "http://localhost:8080/v2/pet/findByStatus?status=available"
+      - name: Run load test
+        run: mvn -B clean verify -Pload
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: load-test-report
+          path: target/jmeter/reports
+          retention-days: 14

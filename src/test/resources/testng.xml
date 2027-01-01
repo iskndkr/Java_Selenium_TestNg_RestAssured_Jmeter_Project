@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
-<suite name="Insider Careers Test Suite">
-    
-    <!-- Firefox Browser Test (default config) -->
-    <test name="Insider Careers Firefox Test">
-        <parameter name="browser" value="chrome"/>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="PetStore API Tests">
+
+    <test name="PetStore API Tests">
+        <groups>
+            <run>
+                <exclude name="known-issue"/>
+            </run>
+        </groups>
         <classes>
-            <class name="com.iskender.tests.ui.InsiderCareersTest"/>
+            <class name="com.iskender.tests.api.PetStoreApiTest"/>
         </classes>
     </test>
-    
+
 </suite>
